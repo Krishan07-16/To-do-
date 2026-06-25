@@ -154,6 +154,44 @@ import EmptyState from "../components/EmptyState.astro";
       </fieldset>
     </div>
   </div>
+
+  <!-- Command Palette -->
+  <div id="command-palette-overlay" class="hidden fixed inset-0 z-300 flex items-start justify-center pt-[15vh]" role="dialog" aria-modal="true" aria-labelledby="command-palette-title" aria-hidden="true">
+    <div id="command-palette-panel">
+      <h2 id="command-palette-title" class="sr-only">Command Palette</h2>
+      <div class="relative">
+        <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mute" fill="none" viewBox="0 0 16 16" stroke="currentColor" aria-hidden="true"><path d="M7 12C9.76142 12 12 9.76142 12 7C12 4.23858 9.76142 2 7 2C4.23858 2 2 4.23858 2 7C2 9.76142 4.23858 12 7 12Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 11L14 14" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <input id="command-palette-input" type="text" class="h-11 w-full rounded-t-xl border-0 bg-transparent pl-10 pr-4 text-sm text-ink outline-none placeholder:text-mute" placeholder="Type a command..." autocomplete="off" role="combobox" aria-expanded="true" aria-controls="command-palette-results" />
+      </div>
+      <div id="command-palette-results" role="listbox" aria-label="Commands"></div>
+    </div>
+  </div>
+
+  <!-- Help Overlay -->
+  <div id="help-overlay" class="hidden fixed inset-0 z-300 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="help-title" aria-hidden="true">
+    <div id="help-panel">
+      <div class="flex items-center justify-between mb-5">
+        <h2 id="help-title" class="text-base font-semibold text-ink">Keyboard Shortcuts</h2>
+        <button id="help-close" class="flex h-7 w-7 items-center justify-center rounded-md text-mute transition-colors hover:bg-canvas-soft hover:text-ink" aria-label="Close shortcuts">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 16 16" stroke="currentColor" aria-hidden="true"><path d="M4 4L12 12M12 4L4 12" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <div class="help-shortcut-row"><span class="help-shortcut-label">New Task</span><kbd class="help-kbd">N</kbd></div>
+        <div class="help-shortcut-row"><span class="help-shortcut-label">Focus Search</span><kbd class="help-kbd">/</kbd></div>
+        <div class="help-shortcut-row"><span class="help-shortcut-label">Command Palette</span><kbd class="help-kbd">⌘K</kbd></div>
+        <div class="help-shortcut-row"><span class="help-shortcut-label">Save Edit</span><kbd class="help-kbd">⌘Enter</kbd></div>
+        <div class="help-shortcut-row"><span class="help-shortcut-label">Close / Cancel</span><kbd class="help-kbd">Esc</kbd></div>
+        <div class="help-shortcut-row"><span class="help-shortcut-label">Show Shortcuts</span><kbd class="help-kbd">?</kbd></div>
+      </div>
+      <div class="mt-5 pt-4 border-t border-hairline">
+        <h3 class="text-[11px] font-medium uppercase tracking-wider text-mute mb-2">Navigation</h3>
+        <div class="help-shortcut-row"><span class="help-shortcut-label">Move up</span><kbd class="help-kbd">↑</kbd></div>
+        <div class="help-shortcut-row"><span class="help-shortcut-label">Move down</span><kbd class="help-kbd">↓</kbd></div>
+        <div class="help-shortcut-row"><span class="help-shortcut-label">Select / Confirm</span><kbd class="help-kbd">Enter</kbd></div>
+      </div>
+    </div>
+  </div>
 </Layout>
 
 <script>

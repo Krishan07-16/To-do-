@@ -3,6 +3,7 @@ import { loadTasks, saveTasks, loadTags, loadCollapsed } from "./storage";
 import { getState, setState } from "./store";
 import { generateId } from "./utils";
 import { loadSettings, initSettings } from "./settings";
+import { initKeyboard } from "./keyboard";
 import {
   initDOM,
   render,
@@ -65,10 +66,21 @@ activateSidebarFilter(settings.defaultView as string);
 updateSidebarTags();
 checkAndShowOnboarding();
 initSettings();
+initKeyboard();
 
 form.addEventListener("submit", addTask);
 taskList.addEventListener("click", handleTaskListClick);
 taskList.addEventListener("keydown", handleEditKeydown);
+taskList.addEventListener("change", (e: Event) => {
+  const target = e.target as HTMLElement;
+  const repeatSelect = target.closest("[data-edit-repeat]") as HTMLSelectElement | null;
+  if (repeatSelect) {
+    const config = repeatSelect.parentElement?.querySelector(".edit-custom-config");
+    if (config) {
+      config.classList.toggle("hidden", repeatSelect.value !== "custom");
+    }
+  }
+});
 document.addEventListener("keydown", (e: KeyboardEvent) => {
   if (e.key === "Escape") {
     // Close mobile sidebar if open

@@ -5,6 +5,7 @@ import { getState, setState } from "./store";
 import { saveTasks, saveTags } from "./storage";
 import { SETTINGS_STORAGE_KEY, ONBOARDING_KEY } from "./constants";
 import { render, updateSidebarTags } from "./task";
+import { escapeHtml } from "./utils";
 
 // ─── Load / Save ───
 
@@ -55,6 +56,7 @@ export function openSettings(): void {
 
   settingsOpener = document.activeElement as HTMLElement;
   overlay.classList.remove("hidden");
+  overlay.setAttribute("aria-hidden", "false");
 
   const saved = loadSettings();
   setRadio("settings-theme", saved.theme);
@@ -73,6 +75,7 @@ export function closeSettings(): void {
   const overlay = document.getElementById("settings-overlay");
   if (!overlay) return;
   overlay.classList.add("hidden");
+  overlay.setAttribute("aria-hidden", "true");
   settingsOpener?.focus();
   settingsOpener = null;
 }
@@ -345,12 +348,6 @@ function showToast(message: string, actionLabel: string, actionCallback: () => v
       toast.addEventListener("animationend", () => toast.remove(), { once: true });
     }
   }, 4000);
-}
-
-function escapeHtml(text: string): string {
-  const div = document.createElement("div");
-  div.textContent = text;
-  return div.innerHTML;
 }
 
 // ─── Init ───

@@ -545,6 +545,21 @@ function updateEmptyState(): void {
 }
 
 export function render(): void {
+  // Preserve unsaved edit input values across re-render
+  let savedEdit: { title?: string; desc?: string; tagInput?: string } | null = null;
+  if (editingTaskId) {
+    const titleEl = document.querySelector(`[data-edit-title="${editingTaskId}"]`) as HTMLInputElement | null;
+    if (titleEl) {
+      const descEl = document.querySelector(`[data-edit-desc="${editingTaskId}"]`) as HTMLTextAreaElement | null;
+      const tagEl = document.querySelector(`[data-edit-tag-input="${editingTaskId}"]`) as HTMLInputElement | null;
+      savedEdit = {
+        title: titleEl.value,
+        desc: descEl?.value ?? "",
+        tagInput: tagEl?.value ?? "",
+      };
+    }
+  }
+
   const filtered = getFilteredTasks();
 
   if (filtered.length === 0) {
@@ -657,6 +672,18 @@ export function render(): void {
 
   taskList.innerHTML = parentRows;
 
+  // Restore unsaved edit input values re-rendered
+  if (editingTaskId && savedEdit) {
+    const titleEl = document.querySelector(`[data-edit-title="${editingTaskId}"]`) as HTMLInputElement | null;
+    if (titleEl) {
+      titleEl.value = savedEdit.title ?? "";
+      const descEl = document.querySelector(`[data-edit-desc="${editingTaskId}"]`) as HTMLTextAreaElement | null;
+      if (descEl) descEl.value = savedEdit.desc ?? "";
+      const tagEl = document.querySelector(`[data-edit-tag-input="${editingTaskId}"]`) as HTMLInputElement | null;
+      if (tagEl) tagEl.value = savedEdit.tagInput ?? "";
+    }
+  }
+
   updateStats(filtered);
   updateSidebarTags();
   populateParentSelect();
@@ -683,16 +710,14 @@ function renderEditCard(task: Task): string {
     </select>`;
 
   const isCustom = task.repeatType === "custom-days" || task.repeatType === "custom-weeks";
-  const customHtml = isCustom
-    ? `<div class="flex items-center gap-1 mt-1 text-xs text-mute">
-        <span>Every</span>
-        <input data-edit-interval="${task.id}" type="number" value="${task.repeatInterval}" min="1" class="h-6 w-12 rounded border border-hairline bg-canvas px-1 text-xs text-ink outline-none" />
-        <select data-edit-unit="${task.id}" class="h-6 rounded border border-hairline bg-canvas text-xs text-ink outline-none">
-          <option value="days" ${task.repeatType === "custom-days" ? "selected" : ""}>Days</option>
-          <option value="weeks" ${task.repeatType === "custom-weeks" ? "selected" : ""}>Weeks</option>
-        </select>
-      </div>`
-    : "";
+  const customHtml = `<div class="edit-custom-config flex items-center gap-1 mt-1 text-xs text-mute ${isCustom ? "" : "hidden"}">
+      <span>Every</span>
+      <input data-edit-interval="${task.id}" type="number" value="${task.repeatInterval}" min="1" class="h-6 w-12 rounded border border-hairline bg-canvas px-1 text-xs text-ink outline-none" />
+      <select data-edit-unit="${task.id}" class="h-6 rounded border border-hairline bg-canvas text-xs text-ink outline-none">
+        <option value="days" ${task.repeatType === "custom-days" ? "selected" : ""}>Days</option>
+        <option value="weeks" ${task.repeatType === "custom-weeks" ? "selected" : ""}>Weeks</option>
+      </select>
+    </div>`;
 
   return `<div class="task-enter stat-card flex items-start gap-3" data-id="${task.id}">
     <div class="priority-line min-h-[40px] self-stretch" style="background:${task.priority === "high" ? "var(--color-error)" : task.priority === "medium" ? "var(--color-warning)" : "var(--color-hairline-strong)"}"></div>
@@ -700,9 +725,9 @@ function renderEditCard(task: Task): string {
       <div class="flex flex-wrap items-center gap-2 mb-2">
         <span class="cat-badge bg-canvas-soft" style="color:${catColor}"><span class="cat-dot" style="background:${catColor}" aria-hidden="true"></span>${CAT_NAMES[task.category] || task.category}</span>
         ${task.priority === "high" ? `<span class="cat-badge bg-error-soft text-error-deep">High</span>` : task.priority === "medium" ? `<span class="cat-badge bg-warning-soft text-warning-deep">Med</span>` : `<span class="cat-badge bg-canvas-soft-2 text-body">Low</span>`}
-        ${repeatOpts(task.repeatType)}
+        ${task.parentId ? "" : repeatOpts(task.repeatType)}
       </div>
-      ${customHtml}
+      ${task.parentId ? "" : customHtml}
       <label for="edit-title-${task.id}" class="sr-only">Edit title</label>
       <input id="edit-title-${task.id}" class="edit-input" type="text" value="${escapeHtml(task.title)}" data-edit-title="${task.id}" placeholder="Task title" autocomplete="off" />
       <label for="edit-desc-${task.id}" class="sr-only">Edit description</label>
@@ -1462,12 +1487,16 @@ export function showWelcome(): void {
   const overlay = document.getElementById("welcome-overlay");
   if (!overlay) return;
   overlay.classList.remove("hidden");
+  overlay.setAttribute("aria-hidden", "false");
   (overlay.querySelector("#welcome-dismiss") as HTMLElement)?.focus();
 }
 
 export function dismissOnboarding(): void {
   const overlay = document.getElementById("welcome-overlay");
-  if (overlay) overlay.classList.add("hidden");
+  if (overlay) {
+    overlay.classList.add("hidden");
+    overlay.setAttribute("aria-hidden", "true");
+  }
   try { localStorage.setItem(ONBOARDING_KEY, "true"); } catch { /* ignore */ }
 }
 
