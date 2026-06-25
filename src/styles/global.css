@@ -1028,3 +1028,214 @@ button:active:not(:disabled) {
 [data-theme="dark"] .help-kbd {
   border-color: var(--color-hairline-strong);
 }
+
+/* ── Dashboard ── */
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 4px 0;
+}
+
+.dashboard-section {
+  background: var(--color-canvas);
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 0 0 1px #0000000f inset;
+}
+
+[data-theme="dark"] .dashboard-section {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+}
+
+.dashboard-section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.dashboard-section-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--color-ink);
+  letter-spacing: -0.3px;
+}
+
+.dashboard-section-meta {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-mute);
+}
+
+.dashboard-empty {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-mute);
+  padding: 8px 0;
+}
+
+.dashboard-overdue-banner {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--color-error-soft);
+  color: var(--color-error-deep);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.dashboard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.dashboard-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-canvas);
+  color: var(--color-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.dashboard-action-btn:hover {
+  background: var(--color-canvas-soft);
+  color: var(--color-ink);
+  border-color: var(--color-hairline-strong);
+}
+
+.dashboard-action-btn:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.dashboard-productivity {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 4px;
+}
+
+@media (max-width: 639px) {
+  .dashboard-productivity {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.dashboard-stat-card {
+  background: var(--color-canvas-soft);
+  border-radius: 8px;
+  padding: 14px 12px;
+  text-align: center;
+}
+
+.dashboard-stat-label {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+  color: var(--color-mute);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+.dashboard-stat-value {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 28px;
+  color: var(--color-ink);
+  letter-spacing: -0.6px;
+}
+
+.dashboard-stat-value--overdue {
+  color: var(--color-error);
+}
+
+/* ── Backup Browser ── */
+.backup-browser-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 8px;
+  border-radius: 8px;
+  transition: background 0.15s;
+}
+
+.backup-browser-row:hover {
+  background: var(--color-canvas-soft);
+}
+
+.backup-browser-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.backup-browser-date {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--color-ink);
+}
+
+.backup-browser-time {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--color-mute);
+}
+
+.backup-browser-counts {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--color-mute);
+  text-align: right;
+}
+
+.backup-browser-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.backup-restore-btn,
+.backup-delete-btn {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-canvas);
+  color: var(--color-body);
+}
+
+.backup-restore-btn:hover {
+  background: var(--color-canvas-soft);
+  color: var(--color-ink);
+  border-color: var(--color-hairline-strong);
+}
+
+.backup-delete-btn:hover {
+  background: var(--color-error-soft);
+  color: var(--color-error-deep);
+  border-color: var(--color-error);
+}

@@ -11,6 +11,7 @@ let state: AppState = {
   currentSort: "newest" as SortOption,
   searchQuery: "",
   collapsedParentIds: [],
+  showDashboard: false,
 };
 
 const listeners = new Set<Listener>();

@@ -35,4 +35,5 @@ export interface AppState {
   currentSort: SortOption;
   searchQuery: string;
   collapsedParentIds: string[];
+  showDashboard: boolean;
 }

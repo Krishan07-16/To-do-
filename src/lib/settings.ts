@@ -6,6 +6,7 @@ import { saveTasks, saveTags } from "./storage";
 import { SETTINGS_STORAGE_KEY, ONBOARDING_KEY } from "./constants";
 import { render, updateSidebarTags } from "./task";
 import { escapeHtml } from "./utils";
+import { scheduleBackup, updateBackupUI, renderBackupBrowser, restoreLatest, deleteAllBackups, createBackupSync } from "./backups";
 
 // ─── Load / Save ───
 
@@ -27,6 +28,7 @@ export function loadSettings(): Settings {
 export function saveSettings(settings: Settings): void {
   try {
     localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+    scheduleBackup();
   } catch { /* quota exceeded — silently ignore */ }
 }
 
@@ -62,6 +64,8 @@ export function openSettings(): void {
   setRadio("settings-theme", saved.theme);
   setRadio("settings-default-view", saved.defaultView);
   setRadio("settings-default-sort", saved.defaultSort);
+
+  updateBackupUI();
 
   requestAnimationFrame(() => {
     const firstFocusable = overlay.querySelector<HTMLElement>(
@@ -245,7 +249,12 @@ function clearAllData(): void {
 }
 
 function doClearAll(): void {
+  createBackupSync();
+  const backupData = localStorage.getItem("todo-app-backups");
   localStorage.clear();
+  if (backupData) {
+    try { localStorage.setItem("todo-app-backups", backupData); } catch { /* ignore */ }
+  }
   setState({
     tasks: [],
     tags: [],
@@ -413,6 +422,23 @@ export function initSettings(): void {
   document.getElementById("settings-export")?.addEventListener("click", exportData);
   document.getElementById("settings-import")?.addEventListener("click", importData);
   document.getElementById("settings-clear")?.addEventListener("click", clearAllData);
+
+  // Wire up backup buttons
+  document.getElementById("backup-restore-latest")?.addEventListener("click", () => {
+    closeSettings();
+    if (confirm("Restore the latest backup? All current data will be replaced.")) {
+      restoreLatest();
+    }
+  });
+  document.getElementById("backup-view-all")?.addEventListener("click", () => {
+    renderBackupBrowser();
+  });
+  document.getElementById("backup-delete-all")?.addEventListener("click", () => {
+    if (confirm("Delete all backups? This cannot be undone.")) {
+      deleteAllBackups();
+      updateBackupUI();
+    }
+  });
 
   // Focus trap inside settings modal
   if (overlay) {

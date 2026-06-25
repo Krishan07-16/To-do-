@@ -2,7 +2,9 @@ import type { Filter, RepeatType, SortOption, Task } from "../types/task";
 import type { Tag } from "../types/tag";
 import { getState, setState } from "./store";
 import { saveTasks, saveTags, saveCollapsed } from "./storage";
-import { escapeHtml, formatDate, generateId, isOverdue } from "./utils";
+import { escapeHtml, formatDate, generateId, isOverdue, getTodayStr } from "./utils";
+import { renderDashboard } from "./dashboard";
+import { recordCompletion, removeCompletionIfEmpty } from "./stats";
 import { CAT_COLORS, CAT_NAMES, PRIORITY_WEIGHT, REPEAT_LABELS, getTagColor } from "./constants";
 
 let taskList: HTMLElement;
@@ -139,8 +141,11 @@ function toggleSubtask(id: string): void {
   task.completed = !task.completed;
   if (task.completed) {
     task.lastCompleted = getTodayStr();
+    recordCompletion(getTodayStr());
   } else {
+    const completedDate = task.lastCompleted;
     task.lastCompleted = "";
+    removeCompletionIfEmpty(completedDate);
   }
 
   setState({ tasks: [...tasks] });
@@ -196,11 +201,6 @@ export function initDOM(): void {
   repeatInput = document.getElementById("task-repeat") as HTMLSelectElement;
   repeatIntervalInput = document.getElementById("repeat-interval") as HTMLInputElement;
   repeatUnitInput = document.getElementById("repeat-unit") as HTMLSelectElement;
-}
-
-function getTodayStr(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 function getNextDueDate(currentDate: string, repeatType: RepeatType, repeatInterval: number): string | null {
@@ -545,6 +545,27 @@ function updateEmptyState(): void {
 }
 
 export function render(): void {
+  const { showDashboard } = getState();
+
+  if (showDashboard) {
+    const dashboard = document.getElementById("dashboard-container");
+    const mainView = document.getElementById("main-view");
+    if (dashboard && mainView) {
+      dashboard.classList.remove("hidden");
+      mainView.classList.add("hidden");
+      renderDashboard();
+      updateSidebarTags();
+    }
+    return;
+  }
+
+  const mainView = document.getElementById("main-view");
+  const dashboard = document.getElementById("dashboard-container");
+  if (mainView && dashboard) {
+    mainView.classList.remove("hidden");
+    dashboard.classList.add("hidden");
+  }
+
   // Preserve unsaved edit input values across re-render
   let savedEdit: { title?: string; desc?: string; tagInput?: string } | null = null;
   if (editingTaskId) {
@@ -977,20 +998,24 @@ export function addTask(e: Event): void {
 }
 
 export function toggleTask(id: string): void {
-  const { tasks } = getState();
+  const { tasks, showDashboard } = getState();
   const task = tasks.find((t) => t.id === id);
   if (!task) return;
 
   if (task.completed) {
+    const completedDate = task.lastCompleted;
     task.completed = false;
+    task.lastCompleted = "";
     setState({ tasks: [...tasks] });
     saveTasks(tasks);
+    removeCompletionIfEmpty(completedDate);
     render();
     return;
   }
 
   task.completed = true;
   task.lastCompleted = getTodayStr();
+  recordCompletion(getTodayStr());
 
   let updatedTasks = [...tasks];
 
@@ -1022,7 +1047,11 @@ export function toggleTask(id: string): void {
   render();
 
   requestAnimationFrame(() => {
-    const toggles = taskList.querySelectorAll("[data-toggle]");
+    const container = showDashboard
+      ? document.getElementById("dashboard-container")
+      : taskList;
+    if (!container) return;
+    const toggles = container.querySelectorAll("[data-toggle]");
     const idx = Array.from(toggles).findIndex((b) => (b as HTMLElement).dataset.toggle === id);
     const nextToggle = toggles[idx + 1] || toggles[idx - 1] || toggles[0] as HTMLElement;
     if (nextToggle) nextToggle.focus();

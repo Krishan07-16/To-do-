@@ -27,9 +27,12 @@ import EmptyState from "../components/EmptyState.astro";
 
       <div id="view-announce" class="sr-only" aria-live="polite" role="status"></div>
 
+      <!-- Dashboard -->
+      <div id="dashboard-container" class="mx-auto hidden max-w-3xl"></div>
+
       <!-- Main area -->
       <main class="flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
-        <div class="mx-auto max-w-3xl">
+        <div id="main-view" class="mx-auto max-w-3xl">
           <StatsCards />
           <TaskForm />
           <Toolbar />
@@ -144,12 +147,28 @@ import EmptyState from "../components/EmptyState.astro";
       </fieldset>
 
       <!-- Data -->
-      <fieldset>
+      <fieldset class="mb-5">
         <legend class="mb-2 text-[11px] font-medium uppercase tracking-wider text-mute">Data</legend>
         <div class="flex flex-wrap gap-2">
           <button id="settings-export" class="settings-action-btn">Export Data</button>
           <button id="settings-import" class="settings-action-btn">Import Data</button>
           <button id="settings-clear" class="settings-action-btn settings-action-btn--danger">Clear All Data</button>
+        </div>
+      </fieldset>
+
+      <!-- Backups -->
+      <fieldset>
+        <legend class="mb-2 text-[11px] font-medium uppercase tracking-wider text-mute">Backups</legend>
+        <div class="space-y-2">
+          <div class="flex items-center gap-4 text-xs text-mute">
+            <span>Last backup: <strong id="backup-last-time" class="text-ink">Never</strong></span>
+            <span>Stored: <strong id="backup-count" class="text-ink">0</strong></span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="backup-restore-latest" class="settings-action-btn">Restore Latest</button>
+            <button id="backup-view-all" class="settings-action-btn">View Backups</button>
+            <button id="backup-delete-all" class="settings-action-btn settings-action-btn--danger">Delete All Backups</button>
+          </div>
         </div>
       </fieldset>
     </div>

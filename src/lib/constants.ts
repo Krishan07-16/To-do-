@@ -9,6 +9,8 @@ export const COLLAPSED_STORAGE_KEY = "todo-app-collapsed";
 export const SETTINGS_STORAGE_KEY = "todo-app-settings";
 
 export const ONBOARDING_KEY = "todo-app-onboarded";
+export const STATS_STORAGE_KEY = "todo-app-stats";
+export const BACKUPS_STORAGE_KEY = "todo-app-backups";
 
 export const TAG_PALETTE = [
   "var(--color-tag-blue)",

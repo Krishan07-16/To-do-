@@ -4,6 +4,7 @@ import { getState, setState } from "./store";
 import { generateId } from "./utils";
 import { loadSettings, initSettings } from "./settings";
 import { initKeyboard } from "./keyboard";
+import { renderDashboard } from "./dashboard";
 import {
   initDOM,
   render,
@@ -166,3 +167,61 @@ function closeMobile() {
 mobileMenuBtn?.addEventListener("click", openMobile);
 mobileCloseBtn?.addEventListener("click", closeMobile);
 mobileOverlay?.addEventListener("click", closeMobile);
+
+// ── Dashboard toggle ──
+document.querySelectorAll("[data-dashboard-toggle]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const { showDashboard } = getState();
+    setState({ showDashboard: !showDashboard });
+    render();
+  });
+});
+
+// ── Dashboard container events (toggle, edit, delete) ──
+const dashboardContainer = document.getElementById("dashboard-container");
+if (dashboardContainer) {
+  dashboardContainer.addEventListener("click", handleTaskListClick);
+  dashboardContainer.addEventListener("keydown", handleEditKeydown);
+  dashboardContainer.addEventListener("click", (e: Event) => {
+    const target = e.target as HTMLElement;
+    const btn = target.closest("[data-dash-new-task]") as HTMLElement | null;
+    if (btn) {
+      e.stopPropagation();
+      setState({ showDashboard: false });
+      render();
+      requestAnimationFrame(() => {
+        (document.getElementById("task-title") as HTMLInputElement)?.focus();
+      });
+      return;
+    }
+    const quickNote = target.closest("[data-dash-quick-note]") as HTMLElement | null;
+    if (quickNote) {
+      e.stopPropagation();
+      setState({ showDashboard: false });
+      render();
+      requestAnimationFrame(() => {
+        const input = document.getElementById("task-title") as HTMLInputElement;
+        if (input) {
+          input.value = "";
+          input.focus();
+        }
+      });
+      return;
+    }
+    const reviewOverdue = target.closest("[data-dash-review-overdue]") as HTMLElement | null;
+    if (reviewOverdue) {
+      e.stopPropagation();
+      setState({ showDashboard: false, currentFilter: "overdue" as Filter });
+      render();
+      activateSidebarFilter("overdue");
+      return;
+    }
+    const openSettings = target.closest("[data-dash-open-settings]") as HTMLElement | null;
+    if (openSettings) {
+      e.stopPropagation();
+      const settingsBtn = document.querySelector("[data-open-settings]") as HTMLElement | null;
+      settingsBtn?.click();
+      return;
+    }
+  });
+}
