@@ -1,0 +1,532 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout>
+  <div class="flex min-h-dvh">
+    <!-- Sidebar -->
+    <aside
+      id="sidebar"
+      class="hidden w-56 shrink-0 border-r border-hairline bg-canvas p-4 lg:flex lg:flex-col"
+    >
+      <div class="mb-6">
+        <h1 class="text-lg font-semibold tracking-tight text-ink">Todo</h1>
+        <p class="mt-0.5 text-xs text-mute">Stay organized</p>
+      </div>
+
+      <nav class="space-y-0.5">
+        <p class="mb-1 px-2.5 text-[11px] font-medium uppercase tracking-wider text-mute">Filters</p>
+        <button data-filter="all" class="sidebar-btn active" data-sidebar-filter>
+          <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 16 16" stroke="currentColor"><path d="M2 3H14M2 8H14M2 13H14" stroke-width="1.5" stroke-linecap="round"/></svg>
+          All Tasks
+        </button>
+        <button data-filter="active" class="sidebar-btn" data-sidebar-filter>
+          <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 16 16" stroke="currentColor"><circle cx="8" cy="8" r="6" stroke-width="1.5"/><path d="M8 5V8L10 10" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Active
+        </button>
+        <button data-filter="completed" class="sidebar-btn" data-sidebar-filter>
+          <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 16 16" stroke="currentColor"><path d="M3 8L6 11L13 4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Completed
+        </button>
+      </nav>
+
+      <nav class="mt-6 space-y-0.5">
+        <p class="mb-1 px-2.5 text-[11px] font-medium uppercase tracking-wider text-mute">Categories</p>
+        <button data-category="all" class="sidebar-btn active" data-sidebar-cat>
+          <span class="cat-dot" style="background:var(--color-mute)"></span>
+          All
+          <span class="ml-auto text-xs text-mute" data-cat-count="all"></span>
+        </button>
+        <button data-category="personal" class="sidebar-btn" data-sidebar-cat>
+          <span class="cat-dot" style="background:var(--color-cat-personal)"></span>
+          Personal
+          <span class="ml-auto text-xs text-mute" data-cat-count="personal"></span>
+        </button>
+        <button data-category="work" class="sidebar-btn" data-sidebar-cat>
+          <span class="cat-dot" style="background:var(--color-cat-work)"></span>
+          Work
+          <span class="ml-auto text-xs text-mute" data-cat-count="work"></span>
+        </button>
+        <button data-category="shopping" class="sidebar-btn" data-sidebar-cat>
+          <span class="cat-dot" style="background:var(--color-cat-shopping)"></span>
+          Shopping
+          <span class="ml-auto text-xs text-mute" data-cat-count="shopping"></span>
+        </button>
+        <button data-category="health" class="sidebar-btn" data-sidebar-cat>
+          <span class="cat-dot" style="background:var(--color-cat-health)"></span>
+          Health
+          <span class="ml-auto text-xs text-mute" data-cat-count="health"></span>
+        </button>
+        <button data-category="other" class="sidebar-btn" data-sidebar-cat>
+          <span class="cat-dot" style="background:var(--color-cat-other)"></span>
+          Other
+          <span class="ml-auto text-xs text-mute" data-cat-count="other"></span>
+        </button>
+      </nav>
+
+      <div class="mt-auto pt-6">
+        <div class="flex items-center justify-between text-xs text-mute">
+          <span>Progress</span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <div class="progress-track mt-1.5">
+          <div id="progress-fill" class="progress-fill" style="width:0%"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <div class="flex min-h-dvh flex-1 flex-col">
+      <!-- Top bar (mobile) -->
+      <header class="flex items-center justify-between border-b border-hairline bg-canvas px-4 py-3 lg:hidden">
+        <h1 class="text-base font-semibold tracking-tight text-ink">Todo</h1>
+        <button id="mobile-menu-btn" class="flex h-8 w-8 items-center justify-center rounded-md text-body hover:bg-canvas-soft" aria-label="Menu">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 20 20" stroke="currentColor"><path d="M3 5H17M3 10H17M3 15H17" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+
+      <!-- Mobile sidebar overlay -->
+      <div id="mobile-overlay" class="fixed inset-0 z-40 hidden bg-ink/30 backdrop-blur-sm lg:hidden"></div>
+      <aside id="mobile-sidebar" class="fixed inset-y-0 left-0 z-50 w-64 -translate-x-full bg-canvas p-4 shadow-xl transition-transform lg:hidden">
+        <div class="mb-4 flex items-center justify-between">
+          <h2 class="text-base font-semibold text-ink">Menu</h2>
+          <button id="mobile-close-btn" class="flex h-8 w-8 items-center justify-center rounded-md text-body hover:bg-canvas-soft" aria-label="Close menu">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 20 20" stroke="currentColor"><path d="M5 5L15 15M15 5L5 15" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <nav class="space-y-0.5">
+          <button data-filter="all" class="sidebar-btn active" data-sidebar-filter>All Tasks</button>
+          <button data-filter="active" class="sidebar-btn" data-sidebar-filter>Active</button>
+          <button data-filter="completed" class="sidebar-btn" data-sidebar-filter>Completed</button>
+        </nav>
+        <nav class="mt-4 space-y-0.5">
+          <p class="mb-1 px-2.5 text-[11px] font-medium uppercase tracking-wider text-mute">Categories</p>
+          <button data-category="all" class="sidebar-btn active" data-sidebar-cat>All</button>
+          <button data-category="personal" class="sidebar-btn" data-sidebar-cat>Personal</button>
+          <button data-category="work" class="sidebar-btn" data-sidebar-cat>Work</button>
+          <button data-category="shopping" class="sidebar-btn" data-sidebar-cat>Shopping</button>
+          <button data-category="health" class="sidebar-btn" data-sidebar-cat>Health</button>
+          <button data-category="other" class="sidebar-btn" data-sidebar-cat>Other</button>
+        </nav>
+      </aside>
+
+      <!-- Main area -->
+      <main class="flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
+        <div class="mx-auto max-w-3xl">
+          <!-- Stats -->
+          <div class="mb-6 grid grid-cols-3 gap-3">
+            <div class="stat-card">
+              <p class="text-xs text-mute">Total</p>
+              <p id="total-count" class="mt-0.5 text-xl font-semibold tracking-tight text-ink">0</p>
+            </div>
+            <div class="stat-card">
+              <p class="text-xs text-mute">Active</p>
+              <p id="active-count" class="mt-0.5 text-xl font-semibold tracking-tight text-ink">0</p>
+            </div>
+            <div class="stat-card">
+              <p class="text-xs text-mute">Done</p>
+              <p id="done-count" class="mt-0.5 text-xl font-semibold tracking-tight text-ink">0</p>
+            </div>
+          </div>
+
+          <!-- Add task button & form -->
+          <button id="form-toggle" class="mb-4 flex w-full items-center gap-2 rounded-lg border border-dashed border-hairline-strong px-4 py-3 text-sm text-mute transition-colors hover:border-ink hover:text-ink">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 16 16" stroke="currentColor"><path d="M8 3V13M3 8H13" stroke-width="1.5" stroke-linecap="round"/></svg>
+            Add a new task
+          </button>
+
+          <div id="form-wrap" class="form-collapse">
+            <div>
+              <form id="todo-form" class="stat-card mb-6 space-y-3">
+                <input
+                  id="task-title"
+                  type="text"
+                  placeholder="What needs to be done?"
+                  required
+                  class="h-10 w-full rounded-md border border-hairline bg-canvas px-3 text-sm text-ink outline-none placeholder:text-mute focus:border-hairline-strong"
+                />
+                <textarea
+                  id="task-desc"
+                  placeholder="Description (optional)"
+                  rows="2"
+                  class="w-full resize-none rounded-md border border-hairline bg-canvas px-3 py-2 text-sm text-ink outline-none placeholder:text-mute focus:border-hairline-strong"
+                ></textarea>
+                <div class="flex flex-wrap gap-2">
+                  <select id="task-priority" class="h-10 flex-1 min-w-[90px] rounded-md border border-hairline bg-canvas px-3 text-sm text-ink outline-none focus:border-hairline-strong">
+                    <option value="low">Low</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="high">High</option>
+                  </select>
+                  <input id="task-due" type="date" class="h-10 flex-1 min-w-[120px] rounded-md border border-hairline bg-canvas px-3 text-sm text-ink outline-none focus:border-hairline-strong" />
+                  <select id="task-category" class="h-10 flex-1 min-w-[90px] rounded-md border border-hairline bg-canvas px-3 text-sm text-ink outline-none focus:border-hairline-strong">
+                    <option value="personal">Personal</option>
+                    <option value="work">Work</option>
+                    <option value="shopping">Shopping</option>
+                    <option value="health">Health</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+                <div class="flex gap-2">
+                  <button type="submit" class="h-9 flex-1 cursor-pointer rounded-md bg-ink px-4 text-sm font-medium text-on-primary transition-opacity hover:opacity-90">
+                    Add Task
+                  </button>
+                  <button type="button" id="form-cancel" class="h-9 cursor-pointer rounded-md border border-hairline bg-canvas px-4 text-sm text-body transition-colors hover:bg-canvas-soft">
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Toolbar -->
+          <div class="stat-card mb-4 flex flex-wrap items-center gap-2">
+            <div class="flex gap-1 rounded-full bg-canvas-soft p-0.5">
+              <button data-filter="all" class="filter-btn cursor-pointer rounded-full px-3 py-1 text-xs text-body transition-colors bg-canvas font-medium shadow-[0_0_0_1px_#00000014]">All</button>
+              <button data-filter="active" class="filter-btn cursor-pointer rounded-full px-3 py-1 text-xs text-body transition-colors hover:text-ink">Active</button>
+              <button data-filter="completed" class="filter-btn cursor-pointer rounded-full px-3 py-1 text-xs text-body transition-colors hover:text-ink">Done</button>
+            </div>
+            <input id="search-input" type="text" placeholder="Search..." class="h-8 min-w-[120px] flex-1 rounded-md border border-hairline bg-canvas px-3 text-xs text-ink outline-none placeholder:text-mute focus:border-hairline-strong" />
+            <select id="sort-select" class="h-8 rounded-md border border-hairline bg-canvas px-2 text-xs text-ink outline-none focus:border-hairline-strong">
+              <option value="newest">Newest</option>
+              <option value="oldest">Oldest</option>
+              <option value="priority">Priority</option>
+              <option value="due-date">Due date</option>
+            </select>
+          </div>
+
+          <!-- Task list -->
+          <div id="task-list" class="flex flex-col gap-2"></div>
+
+          <!-- Empty state -->
+          <div id="empty-state" class="hidden rounded-lg bg-canvas p-10 text-center">
+            <svg class="mx-auto mb-3 h-10 w-10 text-hairline-strong" fill="none" viewBox="0 0 40 40" stroke="currentColor"><path d="M8 12H32M8 20H32M8 28H26" stroke-width="2" stroke-linecap="round"/><circle cx="30" cy="30" r="8" stroke-width="1.5"/><path d="M28 30H32M30 28V32" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <p class="text-sm text-mute">No tasks yet. Add one above.</p>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  const STORAGE_KEY = "todo-app-tasks";
+
+  let tasks = [];
+  let currentFilter = "all";
+  let currentCategory = "all";
+  let currentSort = "newest";
+  let searchQuery = "";
+
+  const form = document.getElementById("todo-form");
+  const titleInput = document.getElementById("task-title");
+  const descInput = document.getElementById("task-desc");
+  const priorityInput = document.getElementById("task-priority");
+  const dueInput = document.getElementById("task-due");
+  const categoryInput = document.getElementById("task-category");
+  const taskList = document.getElementById("task-list");
+  const emptyState = document.getElementById("empty-state");
+  const searchInput = document.getElementById("search-input");
+  const sortSelect = document.getElementById("sort-select");
+  const totalCount = document.getElementById("total-count");
+  const activeCount = document.getElementById("active-count");
+  const doneCount = document.getElementById("done-count");
+  const progressFill = document.getElementById("progress-fill");
+  const progressPct = document.getElementById("progress-pct");
+  const formWrap = document.getElementById("form-wrap");
+  const formToggle = document.getElementById("form-toggle");
+  const formCancel = document.getElementById("form-cancel");
+
+  function loadTasks() {
+    try {
+      const data = localStorage.getItem(STORAGE_KEY);
+      tasks = data ? JSON.parse(data) : [];
+    } catch { tasks = []; }
+  }
+
+  function saveTasks() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  }
+
+  function generateId() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  function getFilteredTasks() {
+    let filtered = [...tasks];
+
+    if (currentFilter === "active") filtered = filtered.filter((t) => !t.completed);
+    else if (currentFilter === "completed") filtered = filtered.filter((t) => t.completed);
+
+    if (currentCategory !== "all") filtered = filtered.filter((t) => t.category === currentCategory);
+
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      filtered = filtered.filter((t) =>
+        t.title.toLowerCase().includes(q) ||
+        (t.description && t.description.toLowerCase().includes(q))
+      );
+    }
+
+    const priorityWeight = { high: 3, medium: 2, low: 1 };
+    filtered.sort((a, b) => {
+      switch (currentSort) {
+        case "oldest": return a.createdAt - b.createdAt;
+        case "priority": return (priorityWeight[b.priority] || 0) - (priorityWeight[a.priority] || 0);
+        case "due-date": {
+          if (!a.dueDate) return 1;
+          if (!b.dueDate) return -1;
+          return new Date(a.dueDate) - new Date(b.dueDate);
+        }
+        default: return b.createdAt - a.createdAt;
+      }
+    });
+
+    return filtered;
+  }
+
+  function updateStats() {
+    const total = tasks.length;
+    const active = tasks.filter((t) => !t.completed).length;
+    const done = tasks.filter((t) => t.completed).length;
+    totalCount.textContent = total;
+    activeCount.textContent = active;
+    doneCount.textContent = done;
+
+    const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+    progressFill.style.width = pct + "%";
+    progressPct.textContent = pct + "%";
+
+    // Category counts
+    const cats = ["personal", "work", "shopping", "health", "other", "all"];
+    cats.forEach((c) => {
+      const el = document.querySelector(`[data-cat-count="${c}"]`);
+      if (el) el.textContent = c === "all" ? tasks.length : tasks.filter((t) => t.category === c).length;
+    });
+  }
+
+  function formatDate(dateStr) {
+    if (!dateStr) return "";
+    const d = new Date(dateStr + "T00:00:00");
+    const now = new Date();
+    const diffDays = Math.round((d - now) / (1000 * 60 * 60 * 24));
+    if (diffDays === 0) return "Today";
+    if (diffDays === 1) return "Tomorrow";
+    if (diffDays === -1) return "Yesterday";
+    return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  }
+
+  function isOverdue(dateStr) {
+    if (!dateStr) return false;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    return new Date(dateStr + "T00:00:00") < today;
+  }
+
+  function getPriorityLabel(p) {
+    return { high: "High", medium: "Med", low: "Low" }[p] || p;
+  }
+
+  const catColors = {
+    personal: "var(--color-cat-personal)",
+    work: "var(--color-cat-work)",
+    shopping: "var(--color-cat-shopping)",
+    health: "var(--color-cat-health)",
+    other: "var(--color-cat-other)",
+  };
+
+  const catNames = {
+    personal: "Personal", work: "Work", shopping: "Shopping", health: "Health", other: "Other",
+  };
+
+  function render() {
+    const filtered = getFilteredTasks();
+
+    if (filtered.length === 0) {
+      taskList.innerHTML = "";
+      emptyState.classList.remove("hidden");
+      updateStats();
+      return;
+    }
+    emptyState.classList.add("hidden");
+
+    taskList.innerHTML = filtered.map((task, i) => {
+      const overdue = isOverdue(task.dueDate) && !task.completed;
+      const catColor = catColors[task.category] || "var(--color-mute)";
+
+      return `<div class="task-enter group stat-card flex items-start gap-3 transition-shadow hover:shadow-[0_0_0_1px_#00000014_inset,0px_2px_4px_#0000000a]" style="animation-delay:${Math.min(i * 30, 200)}ms" data-id="${task.id}">
+        <div class="priority-line min-h-[40px] self-stretch" style="background:${task.priority === "high" ? "var(--color-error)" : task.priority === "medium" ? "var(--color-warning)" : "var(--color-hairline-strong)"}"></div>
+        <button class="mt-0.5 flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border transition-colors ${task.completed ? "border-link bg-link" : "border-hairline hover:border-hairline-strong"}" data-toggle="${task.id}" aria-label="${task.completed ? "Mark incomplete" : "Mark complete"}">
+          ${task.completed ? `<svg class="h-3 w-3 text-white checkbox-check" fill="none" viewBox="0 0 12 12"><path d="M2.5 6L5 8.5L9.5 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>` : ""}
+        </button>
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="text-sm font-medium leading-5 text-ink ${task.completed ? "line-through text-mute" : ""}">${escapeHtml(task.title)}</h3>
+            <span class="cat-badge bg-canvas-soft" style="color:${catColor}"><span class="cat-dot" style="background:${catColor}"></span>${catNames[task.category] || task.category}</span>
+            ${task.priority === "high" ? `<span class="cat-badge bg-error-soft text-error-deep">High</span>` : task.priority === "medium" ? `<span class="cat-badge bg-warning-soft text-warning-deep">Med</span>` : `<span class="cat-badge bg-canvas-soft-2 text-body">Low</span>`}
+          </div>
+          ${task.description ? `<p class="mt-0.5 text-xs leading-4 text-body ${task.completed ? "line-through text-mute" : ""}">${escapeHtml(task.description)}</p>` : ""}
+          <div class="mt-1.5 flex items-center gap-3 text-xs text-mute">
+            ${task.dueDate ? `<span class="${overdue ? "font-medium text-error" : ""}">${overdue ? "Overdue: " : ""}${formatDate(task.dueDate)}</span>` : ""}
+            <span>${formatDate(new Date(task.createdAt).toISOString().split("T")[0])}</span>
+          </div>
+        </div>
+        <div class="flex shrink-0 gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+          <button data-edit="${task.id}" class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-mute transition-colors hover:bg-canvas-soft hover:text-ink" aria-label="Edit">
+            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 16 16" stroke="currentColor"><path d="M11.5 2.5L13.5 4.5L5.5 12.5L2.5 13.5L3.5 10.5L11.5 2.5Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button data-delete="${task.id}" class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-mute transition-colors hover:bg-error-soft hover:text-error" aria-label="Delete">
+            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 16 16" stroke="currentColor"><path d="M3 4H13M6 4V2.5C6 2.22386 6.22386 2 6.5 2H9.5C9.77614 2 10 2.22386 10 2.5V4M5.5 7V12M10.5 7V12M12.5 4L12 13C12 13.5523 11.5523 14 11 14H5C4.44772 14 4 13.5523 4 13L3.5 4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>`;
+    }).join("");
+
+    updateStats();
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  function addTask(e) {
+    e.preventDefault();
+    const title = titleInput.value.trim();
+    if (!title) return;
+
+    tasks.unshift({
+      id: generateId(),
+      title,
+      description: descInput.value.trim(),
+      priority: priorityInput.value,
+      dueDate: dueInput.value,
+      category: categoryInput.value,
+      completed: false,
+      createdAt: Date.now(),
+    });
+
+    saveTasks();
+    form.reset();
+    formWrap.classList.remove("open");
+    formToggle.style.display = "flex";
+    render();
+  }
+
+  function toggleTask(id) {
+    const task = tasks.find((t) => t.id === id);
+    if (task) { task.completed = !task.completed; saveTasks(); render(); }
+  }
+
+  function deleteTask(id) {
+    tasks = tasks.filter((t) => t.id !== id);
+    saveTasks();
+    render();
+  }
+
+  function editTask(id) {
+    const task = tasks.find((t) => t.id === id);
+    if (!task) return;
+    const newTitle = prompt("Edit title:", task.title);
+    if (newTitle === null) return;
+    const trimmed = newTitle.trim();
+    if (!trimmed) return;
+    const newDesc = prompt("Edit description:", task.description || "");
+    if (newDesc === null) return;
+    task.title = trimmed;
+    task.description = newDesc.trim();
+    saveTasks();
+    render();
+  }
+
+  function activateSidebarFilter(filter) {
+    document.querySelectorAll("[data-sidebar-filter]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.filter === filter);
+    });
+    document.querySelectorAll(".filter-btn").forEach((b) => {
+      const isActive = b.dataset.filter === filter;
+      b.classList.toggle("bg-canvas", isActive);
+      b.classList.toggle("shadow-[0_0_0_1px_#00000014]", isActive);
+      b.classList.toggle("font-medium", isActive);
+      b.classList.toggle("text-body", !isActive);
+    });
+  }
+
+  function activateCategory(cat) {
+    document.querySelectorAll("[data-sidebar-cat]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.category === cat);
+    });
+  }
+
+  formToggle.addEventListener("click", () => {
+    formWrap.classList.add("open");
+    formToggle.style.display = "none";
+    titleInput.focus();
+  });
+
+  formCancel.addEventListener("click", () => {
+    formWrap.classList.remove("open");
+    formToggle.style.display = "flex";
+    form.reset();
+  });
+
+  form.addEventListener("submit", addTask);
+  taskList.addEventListener("click", (e) => {
+    const toggleBtn = e.target.closest("[data-toggle]");
+    if (toggleBtn) { toggleTask(toggleBtn.dataset.toggle); return; }
+    const deleteBtn = e.target.closest("[data-delete]");
+    if (deleteBtn) { deleteTask(deleteBtn.dataset.delete); return; }
+    const editBtn = e.target.closest("[data-edit]");
+    if (editBtn) { editTask(editBtn.dataset.edit); }
+  });
+
+  document.querySelectorAll("[data-sidebar-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      currentFilter = btn.dataset.filter;
+      activateSidebarFilter(currentFilter);
+      render();
+    });
+  });
+
+  document.querySelectorAll("[data-sidebar-cat]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      currentCategory = btn.dataset.category;
+      activateCategory(currentCategory);
+      render();
+    });
+  });
+
+  document.querySelectorAll(".filter-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      currentFilter = btn.dataset.filter;
+      activateSidebarFilter(currentFilter);
+      render();
+    });
+  });
+
+  searchInput.addEventListener("input", (e) => { searchQuery = e.target.value; render(); });
+  sortSelect.addEventListener("change", (e) => { currentSort = e.target.value; render(); });
+
+  // Mobile menu
+  const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+  const mobileCloseBtn = document.getElementById("mobile-close-btn");
+  const mobileOverlay = document.getElementById("mobile-overlay");
+  const mobileSidebar = document.getElementById("mobile-sidebar");
+
+  function openMobile() {
+    mobileOverlay.classList.remove("hidden");
+    mobileSidebar.classList.remove("-translate-x-full");
+  }
+
+  function closeMobile() {
+    mobileOverlay.classList.add("hidden");
+    mobileSidebar.classList.add("-translate-x-full");
+  }
+
+  mobileMenuBtn?.addEventListener("click", openMobile);
+  mobileCloseBtn?.addEventListener("click", closeMobile);
+  mobileOverlay?.addEventListener("click", closeMobile);
+
+  // Init
+  loadTasks();
+  render();
+</script>
