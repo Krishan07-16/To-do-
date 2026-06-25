@@ -1,0 +1,16 @@
+<div class="stat-card mb-4 flex flex-wrap items-center gap-2" role="search" aria-label="Search and sort tasks">
+  <div class="flex gap-1 rounded-full bg-canvas-soft p-0.5" role="group" aria-label="Filter tasks">
+    <button data-filter="all" class="filter-btn cursor-pointer rounded-full px-3 py-1 text-xs text-body transition-colors bg-canvas font-medium shadow-[0_0_0_1px_#00000014]" aria-current="true">All</button>
+    <button data-filter="active" class="filter-btn cursor-pointer rounded-full px-3 py-1 text-xs text-body transition-colors hover:text-ink" aria-current="false">Active</button>
+    <button data-filter="completed" class="filter-btn cursor-pointer rounded-full px-3 py-1 text-xs text-body transition-colors hover:text-ink" aria-current="false">Done</button>
+  </div>
+  <label for="search-input" class="sr-only">Search tasks</label>
+  <input id="search-input" type="text" placeholder="Search..." class="h-8 min-w-[120px] flex-1 rounded-md border border-hairline bg-canvas px-3 text-xs text-ink outline-none placeholder:text-mute focus:border-hairline-strong" />
+  <label for="sort-select" class="sr-only">Sort by</label>
+  <select id="sort-select" class="h-8 rounded-md border border-hairline bg-canvas px-2 text-xs text-ink outline-none focus:border-hairline-strong">
+    <option value="newest">Newest</option>
+    <option value="oldest">Oldest</option>
+    <option value="priority">Priority</option>
+    <option value="due-date">Due date</option>
+  </select>
+</div>

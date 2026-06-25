@@ -1,0 +1,85 @@
+<button id="form-toggle" class="mb-4 flex w-full items-center gap-2 rounded-lg border border-dashed border-hairline-strong px-4 py-3 text-sm text-mute transition-colors hover:border-ink hover:text-ink" aria-expanded="false" aria-controls="form-wrap">
+  <svg class="h-4 w-4" fill="none" viewBox="0 0 16 16" stroke="currentColor" aria-hidden="true"><path d="M8 3V13M3 8H13" stroke-width="1.5" stroke-linecap="round"/></svg>
+  Add a new task
+</button>
+
+<div id="form-wrap" class="form-collapse" role="region" aria-labelledby="form-toggle">
+  <div>
+    <form id="todo-form" class="stat-card mb-6 space-y-3" novalidate>
+      <label for="task-title" class="sr-only">Task title</label>
+      <input
+        id="task-title"
+        type="text"
+        placeholder="What needs to be done?"
+        required
+        aria-required="true"
+        class="h-10 w-full rounded-md border border-hairline bg-canvas px-3 text-sm text-ink outline-none placeholder:text-mute focus:border-hairline-strong"
+      />
+      <label for="task-desc" class="sr-only">Description</label>
+      <textarea
+        id="task-desc"
+        placeholder="Description (optional)"
+        rows="2"
+        class="w-full resize-none rounded-md border border-hairline bg-canvas px-3 py-2 text-sm text-ink outline-none placeholder:text-mute focus:border-hairline-strong"
+      ></textarea>
+      <div class="flex flex-wrap gap-2">
+        <label for="task-priority" class="sr-only">Priority</label>
+        <select id="task-priority" class="h-10 flex-1 min-w-[90px] rounded-md border border-hairline bg-canvas px-3 text-sm text-ink outline-none focus:border-hairline-strong">
+          <option value="low">Low</option>
+          <option value="medium" selected>Medium</option>
+          <option value="high">High</option>
+        </select>
+        <label for="task-due" class="sr-only">Due date</label>
+        <input id="task-due" type="date" class="h-10 flex-1 min-w-[120px] rounded-md border border-hairline bg-canvas px-3 text-sm text-ink outline-none focus:border-hairline-strong" />
+        <label for="task-category" class="sr-only">Category</label>
+        <select id="task-category" class="h-10 flex-1 min-w-[90px] rounded-md border border-hairline bg-canvas px-3 text-sm text-ink outline-none focus:border-hairline-strong">
+          <option value="personal">Personal</option>
+          <option value="work">Work</option>
+          <option value="shopping">Shopping</option>
+          <option value="health">Health</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <label for="task-repeat" class="text-xs text-mute">Repeat</label>
+        <select id="task-repeat" class="h-10 min-w-[110px] flex-1 rounded-md border border-hairline bg-canvas px-3 text-sm text-ink outline-none focus:border-hairline-strong">
+          <option value="none">None</option>
+          <option value="daily">Daily</option>
+          <option value="weekdays">Every weekday</option>
+          <option value="weekly">Weekly</option>
+          <option value="monthly">Monthly</option>
+          <option value="yearly">Yearly</option>
+          <option value="custom">Custom...</option>
+        </select>
+      </div>
+      <div id="repeat-custom-config" class="hidden flex items-center gap-2 text-sm">
+        <span class="text-mute">Every</span>
+        <label for="repeat-interval" class="sr-only">Interval</label>
+        <input id="repeat-interval" type="number" value="3" min="1" class="h-9 w-16 rounded-md border border-hairline bg-canvas px-2 text-sm text-ink outline-none focus:border-hairline-strong" />
+        <label for="repeat-unit" class="sr-only">Unit</label>
+        <select id="repeat-unit" class="h-9 rounded-md border border-hairline bg-canvas px-2 text-sm text-ink outline-none focus:border-hairline-strong">
+          <option value="days">Days</option>
+          <option value="weeks">Weeks</option>
+        </select>
+      </div>
+      <div class="flex flex-col gap-1">
+        <label for="task-parent" class="text-xs text-mute">Parent task (optional)</label>
+        <select id="task-parent" class="h-10 rounded-md border border-hairline bg-canvas px-3 text-sm text-ink outline-none focus:border-hairline-strong">
+          <option value="">No parent</option>
+        </select>
+      </div>
+      <div class="flex flex-col gap-1">
+        <label for="task-tags" class="text-xs text-mute">Tags</label>
+        <input id="task-tags" type="text" placeholder="e.g. work, urgent (comma-separated)" class="h-10 rounded-md border border-hairline bg-canvas px-3 text-sm text-ink outline-none placeholder:text-mute focus:border-hairline-strong" />
+      </div>
+      <div class="flex gap-2">
+        <button type="submit" class="h-9 flex-1 cursor-pointer rounded-md bg-ink px-4 text-sm font-medium text-on-primary transition-opacity hover:opacity-90">
+          Add Task
+        </button>
+        <button type="button" id="form-cancel" class="h-9 cursor-pointer rounded-md border border-hairline bg-canvas px-4 text-sm text-body transition-colors hover:bg-canvas-soft">
+          Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

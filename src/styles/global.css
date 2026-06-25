@@ -4,7 +4,7 @@
   --color-ink: #171717;
   --color-on-primary: #ffffff;
   --color-body: #4d4d4d;
-  --color-mute: #888888;
+  --color-mute: #6b6b6b;
   --color-hairline: #ebebeb;
   --color-hairline-strong: #a1a1a1;
   --color-canvas: #ffffff;
@@ -31,6 +31,15 @@
   --color-cat-shopping: #50e3c2;
   --color-cat-health: #f5a623;
   --color-cat-other: #888888;
+
+  --color-tag-blue: #0070f3;
+  --color-tag-purple: #7928ca;
+  --color-tag-green: #50e3c2;
+  --color-tag-orange: #f5a623;
+  --color-tag-pink: #ff0080;
+  --color-tag-teal: #14b8a6;
+  --color-tag-red: #ee0000;
+  --color-tag-yellow: #f5c542;
 
   --font-family-sans: Inter, system-ui, -apple-system, sans-serif;
   --font-family-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
@@ -147,6 +156,46 @@
   line-height: 16px;
 }
 
+/* ── Tag badge ── */
+.tag-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.tag-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  background: var(--color-canvas-soft);
+}
+
+.tag-remove-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  color: currentColor;
+  opacity: 0.6;
+  transition: opacity 0.15s;
+  margin-left: 2px;
+}
+
+.tag-remove-btn:hover {
+  opacity: 1;
+}
+
 /* ── Stat card ── */
 .stat-card {
   background: var(--color-canvas);
@@ -190,4 +239,645 @@
   width: 3px;
   border-radius: 2px;
   flex-shrink: 0;
+}
+
+/* ── Screen-reader-only utility ── */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+/* ── Empty state entrance ── */
+@keyframes empty-float {
+  0% { opacity: 0; transform: translateY(12px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.empty-state-enter {
+  animation: empty-float 0.4s ease-out both;
+}
+
+/* ── Toast notification ── */
+@keyframes toast-slide-up {
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes toast-slide-down {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(16px) scale(0.96); }
+}
+
+#toast-container {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--color-ink);
+  color: var(--color-on-primary);
+  font-size: 14px;
+  box-shadow: 0 8px 24px #00000026;
+  animation: toast-slide-up 0.3s ease-out both;
+}
+
+#toast-container.exit {
+  animation: toast-slide-down 0.2s ease-in both;
+}
+
+.toast-undo-btn {
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--color-on-primary);
+  background: #ffffff1a;
+  transition: background 0.15s;
+}
+
+.toast-undo-btn:hover {
+  background: #ffffff33;
+}
+
+.toast-undo-btn:focus-visible {
+  outline: 2px solid var(--color-on-primary);
+  outline-offset: 2px;
+}
+
+/* ── Inline edit mode ── */
+.edit-input {
+  width: 100%;
+  border-radius: 6px;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-canvas);
+  padding: 6px 10px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-ink);
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.edit-input:focus {
+  border-color: var(--color-hairline-strong);
+}
+
+.edit-textarea {
+  resize: vertical;
+  min-height: 40px;
+}
+
+.edit-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.edit-save-btn {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 6px;
+  background: var(--color-ink);
+  color: var(--color-on-primary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.edit-save-btn:hover {
+  opacity: 0.9;
+}
+
+.edit-cancel-btn {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 6px;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-canvas);
+  color: var(--color-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.edit-cancel-btn:hover {
+  background: var(--color-canvas-soft);
+}
+
+/* ── Focus-visible outlines ── */
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.sidebar-btn:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 1px;
+}
+
+/* ── Task action buttons (edit/delete) ── */
+.task-actions {
+  transition: opacity 0.15s;
+}
+
+/* Show on hover (desktop) */
+.group:hover .task-actions {
+  opacity: 1;
+}
+
+/* Show on focus-within (keyboard tab) */
+.group:focus-within .task-actions {
+  opacity: 1;
+}
+
+/* Always visible on touch devices (no hover capability) */
+@media (hover: none) {
+  .task-actions {
+    opacity: 1 !important;
+  }
+}
+
+/* ── Button press feedback ── */
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.sidebar-btn:active {
+  transform: none;
+}
+
+/* ── Stat card hover lift ── */
+.stat-card {
+  transition: box-shadow 0.2s, transform 0.15s;
+}
+
+.stat-card:has(button:active) {
+  transform: none;
+}
+
+/* ── Recurring delete dialog ── */
+.recur-dialog-overlay {
+  animation: fade-in 0.15s ease-out both;
+}
+
+/* ── Completion line-through animation ── */
+@keyframes strike-through {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+.task-completing h3 {
+  position: relative;
+  display: inline-block;
+}
+
+/* ── Task row focus-visible ── */
+[data-id]:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .task-enter {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+
+  .empty-state-enter {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+
+  #toast-container {
+    animation: none !important;
+  }
+
+  #toast-container.exit {
+    animation: none !important;
+    opacity: 0;
+  }
+}
+
+/* ── Subtask collapse chevron ── */
+.subtask-chevron {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  border-radius: 9999px;
+  cursor: pointer;
+  flex-shrink: 0;
+  color: var(--color-body);
+  transition: transform 0.15s, color 0.15s;
+}
+
+.subtask-chevron:hover {
+  color: var(--color-ink);
+}
+
+.subtask-chevron.collapsed {
+  transform: rotate(-90deg);
+}
+
+/* ── Subtask count badge ── */
+.subtask-count-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--color-mute);
+  background: var(--color-canvas-soft);
+}
+
+/* ── Subtask group container ── */
+.subtask-group {
+  margin-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* ── Subtask row ── */
+.subtask-row {
+  background: var(--color-canvas);
+  border-radius: 6px;
+  padding: 8px 10px;
+  box-shadow: 0 0 0 1px #0000000a inset;
+  transition: box-shadow 0.15s;
+}
+
+.subtask-row:hover {
+  box-shadow: 0 0 0 1px #00000014 inset;
+}
+
+/* ── Add subtask button ── */
+.subtask-add-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-mute);
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+  border: 1px dashed var(--color-hairline-strong);
+  margin-top: 2px;
+}
+
+.subtask-add-btn:hover {
+  color: var(--color-ink);
+  background: var(--color-canvas-soft);
+}
+
+/* ── Subtask add form ── */
+.subtask-add-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.subtask-add-input {
+  height: 32px;
+  width: 100%;
+  border-radius: 6px;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-canvas);
+  padding: 0 10px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--color-ink);
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.subtask-add-input:focus {
+  border-color: var(--color-hairline-strong);
+}
+
+.subtask-add-actions {
+  display: flex;
+  gap: 6px;
+}
+
+/* ── Welcome / onboarding panel ── */
+#welcome-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(4px);
+  animation: fade-in 0.25s ease-out both;
+}
+
+#welcome-overlay.hidden {
+  display: none;
+}
+
+#welcome-panel {
+  max-width: 420px;
+  width: calc(100% - 32px);
+  background: var(--color-canvas);
+  border-radius: 12px;
+  padding: 32px 28px 28px;
+  box-shadow: 0 1px 1px #00000005, 0 8px 16px -4px #0000000a, 0 24px 32px -8px #0000000f;
+  animation: slide-up 0.3s ease-out both;
+}
+
+#welcome-panel h2 {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -0.6px;
+  color: var(--color-ink);
+  margin-bottom: 4px;
+}
+
+#welcome-panel .subtitle {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-body);
+  margin-bottom: 20px;
+}
+
+#welcome-panel .features {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+#welcome-panel .feature-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-body);
+}
+
+#welcome-panel .feature-row svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+#welcome-panel .sample-note {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-mute);
+  border-top: 1px solid var(--color-hairline);
+  padding-top: 16px;
+  margin-bottom: 20px;
+}
+
+#welcome-panel .btn-primary {
+  width: 100%;
+  height: 40px;
+  border-radius: 100px;
+  background: var(--color-ink);
+  color: var(--color-on-primary);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  border: none;
+}
+
+#welcome-panel .btn-primary:hover {
+  opacity: 0.9;
+}
+
+#welcome-panel .btn-primary:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+/* ── Settings panel ── */
+#settings-overlay {
+  animation: fade-in 0.15s ease-out both;
+}
+
+#settings-overlay.hidden {
+  display: none;
+}
+
+#settings-panel {
+  max-width: 400px;
+  width: calc(100% - 32px);
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  background: var(--color-canvas);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 1px 1px #00000005, 0 8px 16px -4px #0000000a, 0 24px 32px -8px #0000000f;
+  animation: slide-up 0.25s ease-out both;
+}
+
+@media (max-width: 639px) {
+  #settings-panel {
+    max-width: 100%;
+    width: 100%;
+    max-height: 100dvh;
+    height: 100dvh;
+    border-radius: 0;
+    margin: 0;
+  }
+}
+
+.settings-radio {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-body);
+  transition: background 0.15s, color 0.15s;
+}
+
+.settings-radio:hover {
+  background: var(--color-canvas-soft);
+  color: var(--color-ink);
+}
+
+.settings-radio input[type="radio"] {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--color-hairline-strong);
+  border-radius: 9999px;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  position: relative;
+}
+
+.settings-radio input[type="radio"]:checked {
+  border-color: var(--color-ink);
+  box-shadow: inset 0 0 0 4px var(--color-ink);
+}
+
+.settings-radio input[type="radio"]:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.settings-action-btn {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 6px;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-canvas);
+  color: var(--color-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.settings-action-btn:hover {
+  background: var(--color-canvas-soft);
+  color: var(--color-ink);
+  border-color: var(--color-hairline-strong);
+}
+
+.settings-action-btn:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.settings-action-btn--danger {
+  color: var(--color-error);
+  border-color: var(--color-error-soft);
+}
+
+.settings-action-btn--danger:hover {
+  background: var(--color-error-soft);
+  color: var(--color-error-deep);
+  border-color: var(--color-error);
+}
+
+/* ── Dark theme ── */
+[data-theme="dark"] {
+  --color-ink: #ededed;
+  --color-on-primary: #171717;
+  --color-body: #a1a1a1;
+  --color-mute: #808080;
+  --color-hairline: #333333;
+  --color-hairline-strong: #555555;
+  --color-canvas: #1a1a1a;
+  --color-canvas-soft: #141414;
+  --color-canvas-soft-2: #1e1e1e;
+  --color-link: #3291ff;
+  --color-link-deep: #4da3ff;
+  --color-link-bg-soft: #1a3a5c;
+  --color-success: #3291ff;
+  --color-error: #ff4444;
+  --color-error-soft: #3d1a1a;
+  --color-error-deep: #ff6666;
+  --color-warning: #f7b731;
+  --color-warning-soft: #3d3010;
+  --color-warning-deep: #e6a817;
+  --color-violet: #a855f7;
+  --color-violet-soft: #2d1b4e;
+  --color-cyan: #5eead4;
+  --color-cyan-soft: #143d35;
+  --color-highlight-pink: #ff4da6;
+}
+
+/* Dark mode — overlay backgrounds */
+[data-theme="dark"] #settings-overlay,
+[data-theme="dark"] #mobile-overlay {
+  background: rgba(0, 0, 0, 0.6) !important;
+}
+
+[data-theme="dark"] #welcome-overlay {
+  background: rgba(0, 0, 0, 0.6) !important;
+}
+
+/* Dark mode — toast */
+[data-theme="dark"] #toast-container {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+  color: var(--color-ink);
+}
+
+[data-theme="dark"] .toast-undo-btn {
+  background: rgba(0, 0, 0, 0.08);
+  color: var(--color-ink);
+}
+
+[data-theme="dark"] .toast-undo-btn:hover {
+  background: rgba(0, 0, 0, 0.15);
+}
+
+/* Dark mode — toast exit keeps exit animation */
+[data-theme="dark"] #toast-container.exit {
+  animation: toast-slide-down 0.2s ease-in both;
+}
+
+/* Dark mode — task row border */
+[data-theme="dark"] .stat-card {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+}
+
+[data-theme="dark"] .subtask-row {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+}
+
+[data-theme="dark"] .subtask-row:hover {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+}
+
+[data-theme="dark"] #settings-panel,
+[data-theme="dark"] #welcome-panel {
+  box-shadow: 0 1px 1px rgba(255, 255, 255, 0.03), 0 8px 16px -4px rgba(255, 255, 255, 0.05), 0 24px 32px -8px rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* Dark mode — filter button active */
+[data-theme="dark"] .filter-btn {
+  box-shadow: none;
+}
+
+[data-theme="dark"] .filter-btn.bg-canvas {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
 }
